@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  smart-finance:
+    build: .
+    container_name: smart-finance-app
+    stdin_open: true # For interactive console input
+    tty: true # Allocate a pseudo-TTY
+    volumes:
+      - finance-data:/app/data # Persist H2 database
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    networks:
+      - finance-network
+
+  # Optional: MySQL database (alternative to H2)
+  mysql:
+    image: mysql:8.0
+    container_name: smart-finance-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: finance_db
+      MYSQL_USER: finance_user
+      MYSQL_PASSWORD: finance123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - finance-network
+    profiles:
+      - mysql # Only starts when explicitly requested
+
+volumes:
+  finance-data:
+  mysql-data:
+
+
+networks:
+  finance-network:
+    driver: bridge
